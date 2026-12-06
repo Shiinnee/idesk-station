@@ -80,7 +80,7 @@ jobs:
         run: |
           mkdir -p _site
           cp *.html _site/
-          cp ambient.mp3 _site/
+         
           cp weather.json _site/
           touch _site/.nojekyll
           ls -lah _site/
