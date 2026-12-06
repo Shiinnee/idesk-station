@@ -1,0 +1,88 @@
+name: iDesk Music V1.2 Alpha 4.2
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: idesk-music-alpha42
+  cancel-in-progress: false
+
+jobs:
+  sync-music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYLIST_ID: '2455162310'
+      ENABLE_GENERAL_UNBLOCK: 'false'
+      ENABLE_RANDOM_CN_IP: 'false'
+      ENABLE_PROXY: 'false'
+      ENABLE_FLAC: 'false'
+      PORT: '3000'
+      HOST: '127.0.0.1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install music API
+        run: |
+          mkdir -p /tmp/idesk-api
+          cd /tmp/idesk-api
+          npm init -y
+          npm install @neteasecloudmusicapienhanced/api@4.42.0
+      - name: Start API and initialize service
+        run: |
+          cd /tmp/idesk-api
+          API_DIR="node_modules/@neteasecloudmusicapienhanced/api"
+          test -f "$API_DIR/app.js"
+          nohup node "$API_DIR/app.js" > /tmp/idesk-api.log 2>&1 &
+          echo $! > /tmp/idesk-api.pid
+          for i in $(seq 1 45); do
+            if curl --silent --fail --max-time 3 http://127.0.0.1:3000/ > /dev/null; then
+              echo "API service started successfully"
+              exit 0
+            fi
+            if ! kill -0 "$(cat /tmp/idesk-api.pid)" 2>/dev/null; then
+              echo "API process exited unexpectedly"
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "API initialization timeout"
+          exit 1
+      - name: Generate automatic playlist
+        run: |
+          node --check music-alpha42.cjs
+          node music-alpha42.cjs
+          node -e 'const d=JSON.parse(require("fs").readFileSync("music-alpha42-data.html","utf8"));if(d.version!=="1.2-alpha-4.2"||!d.tracks.length)process.exit(1)'
+      - name: Save playlist and request existing Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add music-alpha42-data.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Alpha 4.2 playlist"
+            for i in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then break; fi
+              if [ "$i" = 3 ]; then exit 1; fi
+              sleep 3
+            done
+          fi
+          if ! gh workflow run weather-pages.yml --ref main; then
+            echo "::warning::Pages dispatch failed; run weather-pages.yml manually or use its scheduled deployment."
+          fi
+      - name: Stop API service
+        if: always()
+        run: |
+          if [ -f /tmp/idesk-api.pid ]; then
+            kill "$(cat /tmp/idesk-api.pid)" 2>/dev/null || true
+          fi
