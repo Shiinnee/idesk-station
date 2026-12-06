@@ -81,7 +81,26 @@ jobs:
                 });
 
                 const s = r.body.data && r.body.data[0];
+                                const s = r.body.data && r.body.data[0];
 
+                console.log('Audio diagnostic:', JSON.stringify({
+                  id: t.id,
+                  name: t.name,
+                  code: s ? s.code : null,
+                  fee: s ? s.fee : null,
+                  hasUrl: !!(s && s.url),
+                  protocol: s && s.url ? s.url.split(':')[0] : null,
+                  trial: !!(s && s.freeTrialInfo),
+                  type: s ? s.type : null,
+                  bitrate: s ? s.br : null
+                }));
+
+                if (s && s.code === 200 && s.url &&
+                    !s.freeTrialInfo && s.fee === 0 &&
+                    s.url.startsWith('https://')) {
+                  item.url = s.url;
+                  item.available = true;
+                }
                 if (s && s.code === 200 && s.url &&
                     !s.freeTrialInfo && s.fee === 0 &&
                     s.url.startsWith('https://')) {
