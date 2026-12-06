@@ -1,4 +1,4 @@
-name: iDesk Music V1.2 Alpha 3
+name: iDesk Music V1.2 Alpha 3.1
 
 on:
   workflow_dispatch:
@@ -56,41 +56,23 @@ jobs:
       - name: Fetch playlist and probe HTTPS
         run: |
           cd /tmp/idesk-api
-          cat > sync.cjs <<'JS'
-          const fs = require('fs');
-          const base = 'http://127.0.0.1:3000';
-          async function request(path, params) {
-            const u = new URL(base + path);
-            for (const [k,v] of Object.entries(params)) u.searchParams.set(k,String(v));
-            u.searchParams.set('timestamp',String(Date.now()));
-            const r = await fetch(u,{signal:AbortSignal.timeout(30000)});
-            if (!r.ok) throw new Error('API HTTP '+r.status);
-            return r.json();
-          }
-          async function probe(raw) {
-            let r;
-            try {
-              const u = new URL(raw);
-              u.protocol = 'https:';
-              r = await fetch(u,{headers:{Range:'bytes=0-1023'},redirect:'manual',signal:AbortSignal.timeout(15000)});
-              const type = r.headers.get('content-type') || '';
-              const range = r.headers.get('content-range') || '';
-              const reader = r.body && r.body.getReader();
-              let bytes = 0;
-              if (reader) {
-                try { const chunk = await reader.read(); bytes = chunk.value ? chunk.value.length : 0; }
-                finally { await reader.cancel().catch(()=>{}); }
-              }
-              return {host:u.hostname,status:r.status,contentType:type,contentRange:range,bytesRead:bytes,ok:r.status===206 && /^bytes 0-\d+\//i.test(range) && /^audio\//i.test(type) && bytes>0};
-            } catch(e) {
-              return {ok:false,error:e.name || 'Error',cause:e.cause && e.cause.code || null};
-            }
-          }
-          async function main(){
-            const pid=process.env.PLAYLIST_ID;
-            const res=await request('/playlist/detail',{id:pid});
-            const p=res.playlist;
-            if (!p || !Array.isArray(p.tracks)) throw new Error('Playlist unavailable');
-            const tracks=[];
-            for(const t of p.tracks.slice(0,10)){
-              const item={id:t.id,name:t.name,artist:(t.ar||[]).map(a=>a.name).join(' / '),duration:t.dt||0,url:null,available:false,diagnostic:null};
+          node --check "$GITHUB_WORKSPACE/music-sync.cjs"
+          node "$GITHUB_WORKSPACE/music-sync.cjs"
+          test -s "$GITHUB_WORKSPACE/music.json"
+          node -e 'const d=require(process.env.GITHUB_WORKSPACE+"/music.json"); if(d.version!=="1.2-alpha-3.1" || d.tested!==10 || Date.now()-Date.parse(d.updated)>300000) process.exit(1)'
+      - name: Save music data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add music.json
+          if ! git diff --cached --quiet; then
+            git commit -m "iDesk Music V1.2 Alpha 3.1 diagnostic"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Stop API service
+        if: always()
+        run: |
+          if [ -f /tmp/idesk-api.pid ]; then
+            kill "$(cat /tmp/idesk-api.pid)" 2>/dev/null || true
+          fi
