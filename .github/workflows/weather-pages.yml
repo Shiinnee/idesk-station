@@ -1,0 +1,62 @@
+name: iDesk weather and Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Fetch Shanghai weather
+        run: |
+          mkdir -p _site
+          cp *.html _site/
+          cp ambient.mp3 _site/
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse
+          params = dict(
+              latitude=31.23,
+              longitude=121.47,
+              current='temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m',
+              daily='weather_code,temperature_2m_max,temperature_2m_min',
+              timezone='Asia/Shanghai',
+              forecast_days=5
+          )
+          url = 'https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(params)
+          for attempt in range(3):
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      data = json.load(response)
+                  assert len(data['daily']['time']) == 5
+                  assert all(k in data['current'] for k in params['current'].split(','))
+                  break
+              except Exception:
+                  if attempt == 2:
+                      raise
+                  time.sleep(10)
+          with open('_site/weather.json', 'w') as f:
+              json.dump({'stamp': int(time.time()*1000), 'data': data}, f)
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment
