@@ -1,6 +1,6 @@
 {
-  "version": "1.2-alpha-diagnostic",
-  "updated": "2026-12-06T04:20:18.322Z",
+  "version": "1.2-alpha-2",
+  "updated": "2026-12-06T04:28:06.988Z",
   "playlistId": "2455162310",
   "playlistName": "誓做史上最全古风歌单",
   "total": 9886,
@@ -16,7 +16,13 @@
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 8,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128000
       }
     },
     {
@@ -28,7 +34,13 @@
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 0,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128000
       }
     },
     {
@@ -40,7 +52,13 @@
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 1,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": true,
+        "type": "mp3",
+        "bitrate": 128012
       }
     },
     {
@@ -52,7 +70,13 @@
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 8,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128000
       }
     },
     {
@@ -64,31 +88,49 @@
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 0,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128000
       }
     },
     {
       "id": 1863616251,
       "name": "骁(戏腔和声版)",
       "artist": "Ryo月笹舟 / 化十",
-      "cover": "http://p4.music.126.net/6BaliqSmsFdSyv-VAqlaWA==/109951166208942545.jpg",
+      "cover": "http://p3.music.126.net/6BaliqSmsFdSyv-VAqlaWA==/109951166208942545.jpg",
       "duration": 158137,
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 0,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128002
       }
     },
     {
       "id": 1806604659,
       "name": "君",
       "artist": "夏了个天呐（朴雅玉）",
-      "cover": "http://p3.music.126.net/96uYGoQteujLMNOQTFt5QA==/109951165694856105.jpg",
+      "cover": "http://p4.music.126.net/96uYGoQteujLMNOQTFt5QA==/109951165694856105.jpg",
       "duration": 184384,
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 8,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128000
       }
     },
     {
@@ -100,7 +142,13 @@
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 8,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128000
       }
     },
     {
@@ -112,19 +160,31 @@
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 0,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128000
       }
     },
     {
       "id": 34084370,
       "name": "小小侠客",
       "artist": "玄觞",
-      "cover": "http://p4.music.126.net/cpoUinrExafBHL5Nv5iDHQ==/109951166361218466.jpg",
+      "cover": "http://p3.music.126.net/cpoUinrExafBHL5Nv5iDHQ==/109951166361218466.jpg",
       "duration": 294556,
       "url": null,
       "available": false,
       "diagnostic": {
-        "error": "xeapi public key is missing"
+        "code": 200,
+        "fee": 0,
+        "hasUrl": true,
+        "protocol": "http",
+        "trial": false,
+        "type": "mp3",
+        "bitrate": 128000
       }
     }
   ]
