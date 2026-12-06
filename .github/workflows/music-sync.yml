@@ -1,0 +1,135 @@
+name: iDesk Music V1.2 Alpha
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: idesk-music
+  cancel-in-progress: false
+
+jobs:
+  sync-music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      PLAYLIST_ID: '2455162310'
+      ENABLE_GENERAL_UNBLOCK: 'false'
+      ENABLE_RANDOM_CN_IP: 'false'
+      ENABLE_PROXY: 'false'
+      ENABLE_FLAC: 'false'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install music API
+        run: |
+          mkdir -p /tmp/idesk-api
+          cd /tmp/idesk-api
+          npm init -y
+          npm install @neteasecloudmusicapienhanced/api@4.42.0
+
+      - name: Fetch playlist and test tracks
+        run: |
+          cd /tmp/idesk-api
+
+          cat > sync.cjs <<'JS'
+          const fs = require('fs');
+          const api = require('@neteasecloudmusicapienhanced/api');
+
+          async function main() {
+            const pid = process.env.PLAYLIST_ID;
+            const res = await api.playlist_detail({
+              id: pid,
+              randomCNIP: false
+            });
+
+            const playlist = res.body.playlist;
+
+            if (!playlist || !playlist.tracks) {
+              throw new Error('Playlist unavailable');
+            }
+
+            console.log('Playlist:', playlist.name);
+            console.log('Tracks:', playlist.trackCount);
+
+            const tracks = [];
+
+            for (const t of playlist.tracks.slice(0, 10)) {
+              let item = {
+                id: t.id,
+                name: t.name,
+                artist: (t.ar || []).map(a => a.name).join(' / '),
+                cover: t.al ? t.al.picUrl : '',
+                duration: t.dt || 0,
+                url: null,
+                available: false
+              };
+
+              try {
+                const r = await api.song_url_v1({
+                  id: t.id,
+                  level: 'standard',
+                  randomCNIP: false
+                });
+
+                const s = r.body.data && r.body.data[0];
+
+                if (s && s.code === 200 && s.url &&
+                    !s.freeTrialInfo && s.fee === 0 &&
+                    s.url.startsWith('https://')) {
+                  item.url = s.url;
+                  item.available = true;
+                }
+              } catch (e) {
+                console.log('Track unavailable:', t.id);
+              }
+
+              console.log(item.name, item.available);
+              tracks.push(item);
+            }
+
+            const output = {
+              version: '1.2-alpha',
+              updated: new Date().toISOString(),
+              playlistId: pid,
+              playlistName: playlist.name,
+              total: playlist.trackCount,
+              tested: tracks.length,
+              playable: tracks.filter(t => t.available).length,
+              tracks: tracks
+            };
+
+            fs.writeFileSync(
+              process.env.GITHUB_WORKSPACE + '/music.json',
+              JSON.stringify(output, null, 2)
+            );
+
+            console.log('Tested:', output.tested);
+            console.log('Available:', output.playable);
+          }
+
+          main().catch(e => {
+            console.error(e.message);
+            process.exit(1);
+          });
+          JS
+
+          node sync.cjs
+
+      - name: Save music data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add music.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync iDesk music playlist"
+            git push origin HEAD:main
+          fi
