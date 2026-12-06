@@ -1,0 +1,101 @@
+{
+  "version": "1.2-alpha",
+  "updated": "2026-12-06T04:15:05.565Z",
+  "playlistId": "2455162310",
+  "playlistName": "誓做史上最全古风歌单",
+  "total": 9886,
+  "tested": 10,
+  "playable": 0,
+  "tracks": [
+    {
+      "id": 3311945503,
+      "name": "肝肺同冰雪(杜甫×苏轼×李白×白居易)",
+      "artist": "幻荒 / 清寒clair / 半首 肺活量 / 时光Alex / 火地风升",
+      "cover": "http://p3.music.126.net/DEjnv0G0_Bb980YtoM7qQQ==/109951172207336242.jpg",
+      "duration": 248559,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 2632205379,
+      "name": "寻常",
+      "artist": "野猫",
+      "cover": "http://p4.music.126.net/crPECJeV80h5dC1DMKzuFw==/109951170002852769.jpg",
+      "duration": 257879,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 1907478295,
+      "name": "抱剑赴风波",
+      "artist": "张承煜（小魂） / 裂天 / 墨客知音",
+      "cover": "http://p4.music.126.net/_bGT7KJjrMuFnoUna0M-Zw==/109951166863974893.jpg",
+      "duration": 219880,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 1410373277,
+      "name": "朝宗",
+      "artist": "国风堂 / Smile_小千",
+      "cover": "http://p4.music.126.net/aSQT28QXKG7Ev7rLwLrFKA==/109951165157329819.jpg",
+      "duration": 236951,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 1870580212,
+      "name": "不赴",
+      "artist": "祖娅纳惜",
+      "cover": "http://p3.music.126.net/mHTGFWHOT1DKnuTkkMasfw==/109951166296595064.jpg",
+      "duration": 246847,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 1863616251,
+      "name": "骁(戏腔和声版)",
+      "artist": "Ryo月笹舟 / 化十",
+      "cover": "http://p3.music.126.net/6BaliqSmsFdSyv-VAqlaWA==/109951166208942545.jpg",
+      "duration": 158137,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 1806604659,
+      "name": "君",
+      "artist": "夏了个天呐（朴雅玉）",
+      "cover": "http://p3.music.126.net/96uYGoQteujLMNOQTFt5QA==/109951165694856105.jpg",
+      "duration": 184384,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 1444427577,
+      "name": "山河诗旧",
+      "artist": "边靖婷",
+      "cover": "http://p3.music.126.net/xuJyBnutVXFlySQ3BzxERQ==/109951164948362453.jpg",
+      "duration": 219954,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 1393284562,
+      "name": "天下局",
+      "artist": "斯斯魔王",
+      "cover": "http://p3.music.126.net/ig4EU_V8QCGwQm7PkW1VBw==/109951164386874701.jpg",
+      "duration": 271918,
+      "url": null,
+      "available": false
+    },
+    {
+      "id": 34084370,
+      "name": "小小侠客",
+      "artist": "玄觞",
+      "cover": "http://p4.music.126.net/cpoUinrExafBHL5Nv5iDHQ==/109951166361218466.jpg",
+      "duration": 294556,
+      "url": null,
+      "available": false
+    }
+  ]
+}
