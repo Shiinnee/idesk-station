@@ -46,6 +46,7 @@ jobs:
 
           async function main() {
             const pid = process.env.PLAYLIST_ID;
+
             const res = await api.playlist_detail({
               id: pid,
               randomCNIP: false
@@ -70,7 +71,8 @@ jobs:
                 cover: t.al ? t.al.picUrl : '',
                 duration: t.dt || 0,
                 url: null,
-                available: false
+                available: false,
+                diagnostic: null
               };
 
               try {
@@ -81,11 +83,8 @@ jobs:
                 });
 
                 const s = r.body.data && r.body.data[0];
-                                const s = r.body.data && r.body.data[0];
 
-                console.log('Audio diagnostic:', JSON.stringify({
-                  id: t.id,
-                  name: t.name,
+                item.diagnostic = {
                   code: s ? s.code : null,
                   fee: s ? s.fee : null,
                   hasUrl: !!(s && s.url),
@@ -93,7 +92,13 @@ jobs:
                   trial: !!(s && s.freeTrialInfo),
                   type: s ? s.type : null,
                   bitrate: s ? s.br : null
-                }));
+                };
+
+                console.log(
+                  'Audio diagnostic:',
+                  t.name,
+                  JSON.stringify(item.diagnostic)
+                );
 
                 if (s && s.code === 200 && s.url &&
                     !s.freeTrialInfo && s.fee === 0 &&
@@ -101,14 +106,12 @@ jobs:
                   item.url = s.url;
                   item.available = true;
                 }
-                if (s && s.code === 200 && s.url &&
-                    !s.freeTrialInfo && s.fee === 0 &&
-                    s.url.startsWith('https://')) {
-                  item.url = s.url;
-                  item.available = true;
-                }
+
               } catch (e) {
-                console.log('Track unavailable:', t.id);
+                item.diagnostic = {
+                  error: e.message || String(e)
+                };
+                console.log('Track unavailable:', t.id, item.diagnostic);
               }
 
               console.log(item.name, item.available);
@@ -116,7 +119,7 @@ jobs:
             }
 
             const output = {
-              version: '1.2-alpha',
+              version: '1.2-alpha-diagnostic',
               updated: new Date().toISOString(),
               playlistId: pid,
               playlistName: playlist.name,
@@ -141,6 +144,7 @@ jobs:
           });
           JS
 
+          node --check sync.cjs
           node sync.cjs
 
       - name: Save music data
@@ -149,6 +153,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add music.json
           if ! git diff --cached --quiet; then
-            git commit -m "Sync iDesk music playlist"
+            git commit -m "Sync iDesk music playlist diagnostic"
             git push origin HEAD:main
           fi
