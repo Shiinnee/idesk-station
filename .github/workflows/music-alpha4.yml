@@ -1,0 +1,73 @@
+name: iDesk Music V1.2 Alpha 4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: idesk-music-alpha4
+  cancel-in-progress: false
+
+jobs:
+  sync-music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYLIST_ID: '2455162310'
+      ENABLE_GENERAL_UNBLOCK: 'false'
+      ENABLE_RANDOM_CN_IP: 'false'
+      ENABLE_PROXY: 'false'
+      ENABLE_FLAC: 'false'
+      PORT: '3000'
+      HOST: '127.0.0.1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install music API
+        run: |
+          mkdir -p /tmp/idesk-api
+          cd /tmp/idesk-api
+          npm init -y
+          npm install @neteasecloudmusicapienhanced/api@4.42.0
+      - name: Start API and initialize service
+        run: |
+          cd /tmp/idesk-api
+          API_DIR="node_modules/@neteasecloudmusicapienhanced/api"
+          test -f "$API_DIR/app.js"
+          nohup node "$API_DIR/app.js" > /tmp/idesk-api.log 2>&1 &
+          echo $! > /tmp/idesk-api.pid
+          for i in $(seq 1 45); do
+            if curl --silent --fail --max-time 3 http://127.0.0.1:3000/ > /dev/null; then
+              echo "API service started successfully"
+              exit 0
+            fi
+            if ! kill -0 "$(cat /tmp/idesk-api.pid)" 2>/dev/null; then
+              echo "API process exited unexpectedly"
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "API initialization timeout"
+          exit 1
+      - name: Generate encrypted test links
+        env:
+          IDESK_TEST_PASSWORD: ${{ secrets.IDESK_TEST_PASSWORD }}
+        run: |
+          node --check music-alpha4.cjs
+          node music-alpha4.cjs
+          test -s alpha4-encrypted.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpha4-private-test
+          path: alpha4-encrypted.json
+          retention-days: 1
+      - name: Stop API service
+        if: always()
+        run: |
+          if [ -f /tmp/idesk-api.pid ]; then
+            kill "$(cat /tmp/idesk-api.pid)" 2>/dev/null || true
+          fi
